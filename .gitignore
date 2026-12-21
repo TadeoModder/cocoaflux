@@ -4,3 +4,5 @@ release
 data.json
 .env
 dist-server
+*.pfx
+*.cer
