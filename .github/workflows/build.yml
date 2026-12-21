@@ -1,0 +1,36 @@
+name: CocoaFlux
+on:
+  push: {branches: [main], tags: ['v*']}
+  workflow_dispatch: {}
+permissions: {contents: write}
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6.1.0   # soporta repositorios SHA-256
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: 1. Instalar dependencias
+        run: npm install
+      - name: 2. Revisar TypeScript
+        run: npm run typecheck
+      - name: 3. Arrancar y probar el servidor Node
+        run: npm test
+      - name: 4. Empaquetar el servidor Node
+        run: npm run bundle
+      - name: 4b. Compilar la interfaz y crear el .exe
+        run: npm run dist
+        env: {VITE_SERVER_URL: "${{ vars.SERVER_URL }}"}
+      - name: 5. Calcular SHA-256
+        shell: pwsh
+        run: Get-ChildItem release/*.exe | % { "$((Get-FileHash $_ -Algorithm SHA256).Hash)  $($_.Name)" } | Set-Content release/SHA256.txt
+      - name: 6. Guardar el instalador
+        uses: actions/upload-artifact@v4
+        with: {name: CocoaFlux, path: "release/*.exe\nrelease/SHA256.txt"}
+      - name: 7. Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v0.4.{0}', github.run_number) }}
+          files: |
+            release/*.exe
+            release/SHA256.txt
