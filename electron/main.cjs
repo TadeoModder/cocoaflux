@@ -1,0 +1,5 @@
+const {app,BrowserWindow,shell}=require('electron'),path=require('path')
+app.whenReady().then(()=>{const w=new BrowserWindow({width:1200,height:760,autoHideMenuBar:true})
+w.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith('https://'))shell.openExternal(url);return{action:'deny'}})
+w.loadFile(path.join(__dirname,'../dist/index.html'))})
+app.on('window-all-closed',()=>app.quit())
