@@ -5,7 +5,7 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 const FILE=process.env.DATA??'data.json'
 const db:any=existsSync(FILE)?JSON.parse(readFileSync(FILE,'utf8')):{users:[],servers:[],messages:[]}
 type Sock=WebSocket&{uid?:string;vc?:string}
-const wss=new WebSocketServer({port:Number(process.env.PORT??8080),maxPayload:4e6})
+const wss=new WebSocketServer({host:process.env.HOST,port:Number(process.env.PORT??8080),maxPayload:4e6})
 const str=(v:any,max=100)=>{if(typeof v!=='string'||v.length>max)throw Error('Dato no válido');return v.trim()}
 const img=(v:any)=>{const s=str(v??'',2e6);if(s&&!s.startsWith('data:image/'))throw Error('Imagen no válida');return s}
 const need=(x:any,msg='No permitido')=>{if(!x)throw Error(msg);return x}
