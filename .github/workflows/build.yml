@@ -7,9 +7,7 @@ jobs:
   compilar:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}   # usa el último commit de la rama o tag
+      - uses: actions/checkout@v6.1.0   # soporta repositorios SHA-256
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - name: 1. Instalar dependencias
