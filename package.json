@@ -1,17 +1,17 @@
-
 {
  "name": "cocoaflux",
- "version": "0.2.0",
+ "version": "0.4.0",
  "type": "module",
  "main": "electron/main.cjs",
  "scripts": {
   "server": "tsx server/index.ts",
   "dev": "vite",
   "build": "vite build",
-  "app": "vite build && electron .",
-  "dist": "vite build && electron-builder --win nsis --publish never",
+  "app": "npm run bundle && vite build && electron .",
+  "dist": "npm run bundle && vite build && electron-builder --win nsis --publish never",
   "typecheck": "tsc",
-  "test": "node test/smoke.mjs"
+  "test": "node test/smoke.mjs",
+  "bundle": "esbuild server/index.ts --bundle --platform=node --format=cjs --outfile=dist-server/server.cjs"
  },
  "dependencies": {
   "react": "^18.3.1",
@@ -28,14 +28,16 @@
   "@types/node": "^22.0.0",
   "@types/react": "^18.3.0",
   "@types/react-dom": "^18.3.0",
-  "@types/ws": "^8.5.0"
+  "@types/ws": "^8.5.0",
+  "esbuild": "^0.23.0"
  },
  "build": {
   "appId": "app.cocoaflux",
   "productName": "CocoaFlux",
   "files": [
    "dist/**",
-   "electron/**"
+   "electron/**",
+   "dist-server/**"
   ],
   "directories": {
    "output": "release"
