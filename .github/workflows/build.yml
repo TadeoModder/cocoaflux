@@ -25,7 +25,10 @@ jobs:
       - name: 6. Guardar el instalador
         uses: actions/upload-artifact@v4
         with: {name: CocoaFlux, path: "release/*.exe\nrelease/SHA256.txt"}
-      - name: 7. Publicar en Releases (solo con tag)
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: 7. Publicar en Releases
         uses: softprops/action-gh-release@v2
-        with: {files: "release/*.exe\nrelease/SHA256.txt"}
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v0.3.{0}', github.run_number) }}
+          files: |
+            release/*.exe
+            release/SHA256.txt
