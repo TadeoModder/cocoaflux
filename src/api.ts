@@ -1,5 +1,4 @@
-
-const ws=new WebSocket((import.meta as any).env.VITE_SERVER_URL||'ws://localhost:8080')
+const ws=new WebSocket((import.meta as any).env.VITE_SERVER_URL||'ws://127.0.0.1:8080')
 const ready=new Promise(r=>ws.addEventListener('open',r))
 const wait=new Map<number,[Function,Function]>()
 let n=0
