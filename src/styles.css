@@ -115,3 +115,22 @@ main.box h1::before{animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-7px) rotate(4deg)}}
 @keyframes glow{to{box-shadow:0 0 18px #ffb23ecc}}
 html[data-anim=no] *,html[data-anim=no] *::before{animation:none!important;transition:none!important}
+
+/* 0.9.3: acabado oficial */
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--mango),var(--shell));border-radius:99px}
+::selection{background:var(--mango);color:var(--husk)}
+h2,main.box h1{background:linear-gradient(90deg,var(--milk),var(--mango),var(--palm),var(--milk)) 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite alternate}
+h2.gold{background-image:linear-gradient(90deg,#ffd25a,#fff3c4,#ffb23e)}
+h4{display:flex;align-items:center;gap:8px}h4::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#ffb23e66,transparent)}
+input:focus,select:focus{outline:0;box-shadow:0 0 0 2px var(--mango),0 0 18px #ffb23e55}
+aside button,section div>button{position:relative}
+aside button:hover,section div>button:hover{padding-left:15px;background:linear-gradient(90deg,#ffb23e2e,transparent)}
+.member:hover{box-shadow:inset 3px 0 var(--palm)}
+.me{border-color:var(--mango);box-shadow:0 0 18px #ffb23e77}
+.chat li:hover{box-shadow:inset 3px 0 var(--mango)}
+.chat ul:empty{display:grid;place-items:center}
+.chat ul:empty::after{content:'🥥 Aún no hay mensajes. ¡Escribe el primero!';color:#cdb9a6}
+.cb{position:relative;overflow:hidden}
+.cb::after{content:'';position:absolute;inset:0;translate:-100%;background:linear-gradient(100deg,transparent,#ffffff55,transparent)}
+.cb:hover::after{translate:100%;transition:translate .5s}
+.perks article{transition:transform .2s}.perks article:hover{transform:translateY(-4px)}
