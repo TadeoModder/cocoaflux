@@ -15,7 +15,7 @@ export default function App(){
   useEffect(()=>{on.sync=load;load()},[ch])
   if(!st)return null
   const {me,users,servers}=st,s=servers.find((x:any)=>x.id===sid)
-  const form=async(a:string,keys:string[],labels:string[],extra={})=>{const v=await ask(labels);if(v)api(a,{...extra,...Object.fromEntries(keys.map((k,i)=>[k,v[i]]))})}
+  const form=async(a:string,keys:string[],labels:any[],extra={})=>{const v=await ask(labels);if(v)api(a,{...extra,...Object.fromEntries(keys.map((k,i)=>[k,v[i]]))})}
   if(ch)return <Chat st={st} s={s} ch={ch} back={()=>setCh('')} go={setCh}/>
   const profile=async(k:string)=>{const value=k==='bio'?(await ask(['Descripción']))?.[0]:(await pick()).data;if(value!==undefined)api('profile',{...me,[k]:value})}
   return <div className="layout" style={{backgroundImage:me.bg&&`url(${me.bg})`}}>
