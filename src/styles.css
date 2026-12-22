@@ -40,3 +40,34 @@ summary{cursor:pointer;color:var(--palm)}
 dialog.box{margin:auto}dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 main.box h1{font-size:44px;text-align:center}main.box h1::before{content:'🥥';display:block;font-size:72px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 0.8.0: diseño compacto */
+body{font-size:14px;line-height:1.35;background:#1d100a}
+.layout,.chat{gap:0;padding:0}
+aside,section,.chat header,.chat ul,.chat footer{border:0;border-radius:0;backdrop-filter:none;box-shadow:none}
+aside{background:#190e09f2;padding:8px}section{background:#2a1710f2;padding:8px 14px}
+aside button,section div>button{margin:1px 0;padding:5px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:#cdb9a6}
+aside button:hover,section div>button:hover{background:#fbf3e614;color:var(--milk);transform:none;box-shadow:none}
+h2{font-size:20px;border-bottom:1px solid #0006;padding-bottom:8px}h4{font-size:12px;margin:12px 4px 2px}
+.chat header{background:#2a1710;padding:6px 12px;font-size:16px;border-bottom:1px solid #0008}
+.chat header::after{content:'';float:right;width:10px;height:10px;margin-top:8px;border-radius:50%;background:var(--palm)}
+.chat ul{background:#26150ef2;padding:8px 0}
+.chat li{position:relative;min-height:44px;margin-top:6px;padding:2px 90px 2px 66px;border-radius:0;animation:in .2s ease-out}
+.chat li:hover{background:#0000002e}
+.av{position:absolute;left:14px;top:4px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--shell);font-size:22px;transition:border-radius .2s}
+.chat li:hover .av{border-radius:50%}
+.chat li>b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:15px}
+time{margin-left:8px;font-size:11px;color:#a8917e}
+.chat li .act{position:absolute;top:-8px;right:54px;padding:2px 8px;background:var(--cocoa);opacity:0}
+.chat li .act:last-of-type{right:12px}
+.chat li:hover .act,.chat li .act:focus-visible{opacity:1}
+.chat footer{background:#26150e;padding:4px 12px 12px;gap:6px}
+footer input{margin:0;padding:11px 16px;border:0;border-radius:12px;background:#fbf3e617}
+footer>button{margin:0;flex-shrink:0;height:42px;width:42px;padding:0;font-size:20px}
+blockquote{background:linear-gradient(135deg,#3b2115,#1a0e08);box-shadow:0 6px 18px #0006}
+.cb{margin:5px 0}
+aside:last-child .banner{margin-bottom:-28px}
+.me{align-self:flex-start;position:relative;display:grid;place-items:center;width:68px;height:68px;margin:0 0 6px 8px;border:5px solid #190e09;border-radius:50%;background:var(--shell);font-size:32px;flex-shrink:0}
+aside:last-child>b{font-size:19px;padding-left:8px}
+aside:last-child>p{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fbf3e60f}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
