@@ -1,7 +1,7 @@
 const {app,BrowserWindow,shell}=require('electron'),path=require('path')
 if(!app.requestSingleInstanceLock())app.quit()
 else app.whenReady().then(()=>{
-  // Servidor Node incluido: solo acepta conexiones de esta PC
+  // El servidor local solo acepta conexiones de esta PC
   process.env.HOST='127.0.0.1'
   process.env.DATA=path.join(app.getPath('userData'),'data.json')
   require('../dist-server/server.cjs')
