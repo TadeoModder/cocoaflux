@@ -1,4 +1,3 @@
-
 import {useState} from 'react'
 import {api} from './api'
 import {ask} from './App'
@@ -7,6 +6,7 @@ export default function Admin({s,users}:any){
   const name=(id:string)=>users.find((u:any)=>u.id===id)?.name
   const run=(a:string,x:object={})=>api(a,{server:s.id,...x})
   const store=[
+    {title:'Coco Mod: moderación por comandos',kind:'mod',fields:['Nombre del bot (Coco Mod)','Escribe ! para activar'],keys:['name','trigger']},
     {title:'Coco Guard: bloquea palabras',kind:'guard',fields:['Palabras separadas por coma'],keys:['trigger']},
     {title:'Coco Greeter: bienvenida propia',kind:'greeter',fields:['Mensaje, usa {user}'],keys:['reply']},
     {title:'Crear bot de comandos',kind:'command',fields:['Nombre del bot','Comando, ej. !reglas','Respuesta'],keys:['name','trigger','reply']}]
