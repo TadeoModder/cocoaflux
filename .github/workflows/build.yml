@@ -1,0 +1,88 @@
+
+name: CocoaFlux
+on:
+  push: {branches: [main], tags: ['v*']}
+  workflow_dispatch: {}
+permissions: {contents: write}
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6.1.0   # soporta repositorios SHA-256
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Crear el icono de coco (si no hay icono.png)
+        shell: node {0}
+        run: |
+          const fs = require('fs'), zlib = require('zlib')
+          if (fs.existsSync('icono.png')) { console.log('Uso tu icono.png'); process.exit(0) }
+          const S = 512, raw = Buffer.alloc(S * (S * 4 + 1))
+          for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+            const d = Math.hypot(x - 256, y - 256)
+            const c = d < 106 ? [217,236,234,255] : d < 180 ? [251,245,234,255] : d < 232 ? [90,52,24,255] : [0,0,0,0]
+            raw.set(c, y * (S * 4 + 1) + 1 + x * 4)
+          }
+          const chunk = (type, data) => {
+            const body = Buffer.concat([Buffer.from(type), data]), len = Buffer.alloc(4), crc = Buffer.alloc(4)
+            len.writeUInt32BE(data.length); crc.writeUInt32BE(zlib.crc32(body))
+            return Buffer.concat([len, body, crc])
+          }
+          const head = Buffer.alloc(13); head.writeUInt32BE(S, 0); head.writeUInt32BE(S, 4); head[8] = 8; head[9] = 6
+          fs.writeFileSync('icono.png', Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),
+            chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]))
+      - name: Imágenes del instalador desde icono.png
+        shell: pwsh
+        run: |
+          if (-not (Test-Path icono.png)) { Write-Host "::error::Falta icono.png en la raíz del repositorio"; exit 1 }
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force assets | Out-Null
+          $src = [System.Drawing.Image]::FromFile((Resolve-Path icono.png).Path)
+          function Draw($w, $h, $x, $y, $size, $file, $format, $bg) {
+            $bmp = New-Object System.Drawing.Bitmap $w, $h, ([System.Drawing.Imaging.PixelFormat]$(if ($bg) { 'Format24bppRgb' } else { 'Format32bppArgb' }))
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            if ($bg) {
+              $rect = New-Object System.Drawing.Rectangle 0, 0, $w, $h
+              $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(42,23,16)), ([System.Drawing.Color]::FromArgb(122,66,28)), 90
+              $g.FillRectangle($brush, $rect)
+            }
+            $g.InterpolationMode = 'HighQualityBicubic'
+            $g.DrawImage($src, $x, $y, $size, $size)
+            $g.Dispose()
+            $bmp.Save("$PWD\$file", [System.Drawing.Imaging.ImageFormat]::$format)
+          }
+          Draw 512 512 0 0 512 'assets\icon.png' 'Png' $false
+          Draw 164 314 12 70 140 'assets\sidebar.bmp' 'Bmp' $true
+          Draw 150 57 98 4 49 'assets\header.bmp' 'Bmp' $true
+      - name: Preparar el desinstalador
+        shell: node {0}
+        run: |
+          require('fs').writeFileSync('assets/installer.nsh', ['!macro customInstall',
+            '  CopyFiles /SILENT "$INSTDIR\\Uninstall ${PRODUCT_FILENAME}.exe" "$INSTDIR\\CocoaFlux Setup Uninstall.exe"',
+            '!macroend', ''].join('\r\n'))
+      - name: 1. Instalar dependencias
+        run: npm install
+      - name: 2. Revisar TypeScript
+        run: npm run typecheck
+      - name: 3. Arrancar y probar el servidor Node
+        run: npm test
+      - name: 4. Empaquetar el servidor Node
+        run: npm run bundle
+      - name: 4b. Compilar la interfaz y crear .exe y .msi x64
+        run: npm run bundle && npx vite build && npx electron-builder --win nsis msi --x64 --publish never
+        env: {VITE_VERSION: "0.9.5", VITE_REPO: "${{ github.repository }}"}
+      - name: 5. Calcular SHA-256
+        shell: pwsh
+        run: Get-ChildItem release/*.msi, release/*.exe | % { "$((Get-FileHash $_ -Algorithm SHA256).Hash)  $($_.Name)" } | Set-Content release/SHA256.txt
+      - name: 6. Guardar el instalador
+        uses: actions/upload-artifact@v4
+        with: {name: CocoaFlux, path: "release/*.exe\nrelease/*.msi\nrelease/SHA256.txt"}
+      - name: 7. Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.9.5
+          prerelease: false
+          make_latest: 'true'
+          files: |
+            release/*.exe
+            release/*.msi
+            release/SHA256.txt
