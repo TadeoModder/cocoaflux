@@ -23,7 +23,11 @@ export default function App(){
       {found.map(f=><button key={f.id} onClick={()=>api('join',{server:f.id}).then(()=>setSid(f.id))}>{f.name} #{f.tag}</button>)}
       <hr/>{servers.map((x:any)=><button key={x.id} onClick={()=>setSid(x.id)}>{x.icon&&<img src={x.icon}/>} {x.name}</button>)}
       <button onClick={async()=>{const v=await ask(['Nombre','Tag']);if(v)api('createServer',{name:v[0],tag:v[1],icon:(confirm('¿Añadir icono?')?(await pick()).data:'')})}}>＋ Servidor</button></aside>
-    <section>{s&&<><h2>{s.name} 🚀{s.boosts.length}</h2><button onClick={()=>api('boost',{server:s.id})}>Boost</button>
+    <section>{s&&<>{s.banner&&s.boosts.length>=3&&<img className="cover" src={s.banner}/>}<h2 className={s.boosts.length>=5?'gold':''}>{s.name}</h2>
+      <div className="boost"><b>🚀 Nivel {[1,3,5].filter(n=>s.boosts.length>=n).length}</b> · {s.boosts.length} boosts<progress max={5} value={s.boosts.length}/>
+      <small>Emojis: {[5,15,30,50][[1,3,5].filter(n=>s.boosts.length>=n).length]} · Nivel 2: portada · Nivel 3: nombre dorado</small>
+      <button onClick={()=>api('boost',{server:s.id})}>{s.boosts.includes(me.id)?'Quitar mi boost':'Dar boost'}</button>
+      {s.owner===me.id&&s.boosts.length>=3&&<button onClick={async()=>api('serverBanner',{server:s.id,img:(await pick()).data})}>Poner portada</button>}</div>
       {s.owner===me.id?<><button onClick={()=>form('channel',['name','cat','kind','hidden'],['🥥 • nombre','Categoría',[['text','Texto'],['voice','Voz']],[['','Visible para todos'],...s.roles.map((r:any)=>[r.id,'Oculto para '+r.name])]],{server:s.id})}>⚙ ＋ Canal</button>
         <button onClick={()=>form('role',['name','color'],['Nombre del rol','#ff8800'],{server:s.id})}>＋ Rol</button>
         <button onClick={async()=>{const v=await ask(['nombre_del_emoji']);if(v)api('emote',{server:s.id,name:v[0],img:(await pick()).data})}}>＋ Emote</button><Admin s={s} users={users}/></>
@@ -31,7 +35,7 @@ export default function App(){
       {[...new Set(s.channels.map((c:any)=>c.cat))].map((cat:any)=><div key={cat}><h4>{cat}</h4>{s.channels.filter((c:any)=>c.cat===cat).map((c:any)=>
         <button key={c.id} onClick={()=>c.kind==='voice'?join(c.id):setCh(c.id)}>{c.kind==='voice'?'🔊 ':''}{c.name}</button>)}</div>)}
       <button onClick={leave}>Salir de voz</button>
-      <h4>Miembros</h4>{s.members.map((m:any)=>{const u=users.find((u:any)=>u.id===m.id),r=s.roles.find((r:any)=>r.id===m.roles.at(-1));return <div key={m.id} style={{color:r?.color}} title={u.bio}>{u.avatar&&<img src={u.avatar}/>} {u.name}
+      <h4>Miembros</h4>{s.members.map((m:any)=>{const u=users.find((u:any)=>u.id===m.id),r=s.roles.find((r:any)=>r.id===m.roles.at(-1));return <div key={m.id} style={{color:r?.color}} title={u.bio}>{u.avatar&&<img src={u.avatar}/>} {u.name}{s.boosts.includes(u.id)&&' 🚀'}
         {s.owner===me.id&&m.id!==me.id&&['kick','ban'].map(a=><button key={a} onClick={()=>api(a,{server:s.id,user:m.id})}>{a}</button>)}
         {s.owner===me.id&&s.roles.map((r:any)=><button key={r.id} title={r.id} style={{color:r.color}} onClick={()=>api('giveRole',{server:s.id,user:m.id,role:r.id})}>＋{r.name}</button>)}</div>})}</>}</section>
     <aside>{me.banner&&<img className="banner" src={me.banner}/>}{me.avatar?<img className="me" src={me.avatar}/>:<span className="me">🥥</span>}<b>{me.name}</b><p>{me.bio}</p>
