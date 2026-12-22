@@ -71,3 +71,13 @@ aside:last-child .banner{margin-bottom:-28px}
 aside:last-child>b{font-size:19px;padding-left:8px}
 aside:last-child>p{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fbf3e60f}
 @keyframes in{from{opacity:0;transform:translateY(4px)}}
+
+/* 0.9.0: emojis de Windows y boosts */
+body,button,input,select,h1,h2,h4,.chat li>b,.chat header{font-family:Nunito,'Segoe UI Emoji','Segoe UI Symbol',system-ui,sans-serif;font-variant-emoji:emoji}
+h1,h2,.chat header,.chat li>b{font-family:'Bricolage Grotesque','Segoe UI Emoji',system-ui,sans-serif}
+.cover{width:100%;height:130px;border-radius:12px}
+.boost{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:linear-gradient(120deg,#4b1f6f,#8a2f6b)}
+.boost progress{flex:1 0 100%;height:8px;accent-color:#ff8ad8}
+.boost small{flex:1 0 100%;color:#f6d9ee}
+.boost button{background:#fbf3e624;color:#fff}
+.gold{color:#ffd25a;text-shadow:0 0 14px #ffb23e99}
