@@ -37,6 +37,18 @@ function view(u:string,ch?:string){
   return{me:{...pub(me),bg:me.bg,friends:me.friends,requests:me.requests},users:db.users.map(pub),servers,
     messages:ch&&can(ch,u)?db.messages.filter((m:any)=>m.ch===ch).slice(-50):[]}
 }
+function cocoMod(s:any,ch:string,text:string,me:string){
+  if(!s.bots?.some((b:any)=>b.kind==='mod'))return
+  const [cmd,...rest]=text.trim().split(/\s+/),arg=rest.join(' ').replace(/^@/,'')
+  const say=(t:string)=>post(ch,'system',{text:t,bot:'Coco Mod'})
+  if(cmd==='!ayuda')return say('Comandos: !ayuda · !limpiar 10 · !kick usuario · !ban usuario')
+  if(!['!limpiar','!kick','!ban'].includes(cmd))return
+  if(s.owner!==me)return say('Solo el dueño puede usar ese comando')
+  if(cmd==='!limpiar'){const n=Math.min(Math.max(parseInt(arg)||1,1),50),ids=new Set(db.messages.filter((m:any)=>m.ch===ch).slice(-(n+1)).map((m:any)=>m.id));db.messages=db.messages.filter((m:any)=>!ids.has(m.id));return say('🧹 Canal limpiado')}
+  const u=db.users.find((u:any)=>u.name===arg)
+  if(!u||u.id===me||!member(s,u.id))return say('No encontré a ese miembro')
+  s.members=s.members.filter((m:any)=>m.id!==u.id);if(cmd==='!ban')s.bans.push(u.id);say(u.name+' fue expulsado')
+}
 function run(ws:Sock,a:any):any{
   if(a.a==='login'||a.a==='register')limit(str(a.email).toLowerCase())
   if(a.a==='register'){
@@ -77,7 +89,7 @@ function run(ws:Sock,a:any):any{
       if(a.poll)extra.poll={q:str(a.poll.q),options:need(a.poll.options?.length<=10&&a.poll.options).map((o:any)=>str(o)),votes:{}}
       if(a.embed)extra.embed={title:str(a.embed.title),desc:str(a.embed.desc,1000),color:str(a.embed.color,7)}
       if(a.button){const {label,type,target}=a.button;need(s&&s.owner===me,'Solo el dueño crea botones');need(['link','role','channel'].includes(type));if(type==='link')need(str(target,300).startsWith('https://'));extra.button={label:str(label,60),type,target:str(target,300)}}
-      if(s)moderate(s,extra.text,me);post(a.ch,me,extra);if(s)botReply(s,a.ch,extra.text,post);return}
+      if(s)moderate(s,extra.text,me);post(a.ch,me,extra);if(s)botReply(s,a.ch,extra.text,post);if(s)cocoMod(s,a.ch,extra.text,me);return}
     case 'vote':case 'press':{
       const m=need(db.messages.find((m:any)=>m.id===a.msg)),{s}=access(m.ch,me)
       if(a.a==='vote'){need(m.poll?.options[a.i]!==undefined);m.poll.votes[me]=a.i;return}
