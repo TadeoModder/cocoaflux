@@ -1,6 +1,7 @@
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {api,pick} from './api'
+import {checkUpdate} from './update'
 import App from './App'
 import './styles.css'
 document.documentElement.dataset.anim=localStorage.getItem('anim')??(matchMedia('(prefers-reduced-motion: reduce)').matches?'no':'si')
@@ -13,4 +14,5 @@ function Root(){
   return <main className="box"><h1>CocoaFlux</h1>{inp('email','Email')}{inp('pass','Contraseña','password')}{inp('code','Código de correo (si te llegó)')}<button onClick={()=>go('login')}>Entrar</button>
     {inp('name','Usuario nuevo')}<button onClick={()=>pick().then(x=>set({...f,avatar:x.data}))}>Elegir foto</button><button onClick={()=>go('register')}>Crear cuenta</button></main>
 }
+checkUpdate()
 createRoot(document.getElementById('root')).render(<Root/>)
