@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {WebSocketServer,WebSocket} from 'ws'
 import {randomUUID as uid,scryptSync,randomBytes,timingSafeEqual} from 'node:crypto'
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
@@ -5,7 +6,12 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {extra,mail,limit,moderate,botReply} from './extra'
 const level=(s:any)=>s.boosts.length>=5?3:s.boosts.length>=3?2:s.boosts.length>=1?1:0
 const FILE=process.env.DATA??'data.json'
-const db:any=existsSync(FILE)?JSON.parse(readFileSync(FILE,'utf8')):{users:[],servers:[],messages:[]}
+const fresh=()=>({epoch:2,users:[],servers:[],messages:[]})
+let db:any=existsSync(FILE)?JSON.parse(readFileSync(FILE,'utf8')):fresh()
+// Fin de la beta: reinicia las cuentas UNA sola vez y deja una copia de lo anterior
+if(db.epoch!==2){writeFileSync(FILE+'.beta-copia',JSON.stringify(db));db=fresh();writeFileSync(FILE,JSON.stringify(db))}
+const sha=(t:string)=>createHash('sha256').update(t).digest('hex')
+const session=(u:any)=>{const token=randomBytes(32).toString('hex');u.sessions=[...(u.sessions??[]).slice(-4),sha(token)];return{token}}
 type Sock=WebSocket&{uid?:string;vc?:string}
 const wss=new WebSocketServer({host:process.env.HOST,port:Number(process.env.PORT??8080),maxPayload:4e6})
 const str=(v:any,max=100)=>{if(typeof v!=='string'||v.length>max)throw Error('Dato no válido');return v.trim()}
@@ -39,13 +45,15 @@ function run(ws:Sock,a:any):any{
     need(!db.users.some((u:any)=>u.email===email||u.name===name),'Email o usuario en uso')
     const salt=randomBytes(16).toString('hex')
     const n={id:uid(),email,name,salt,pass:hash(pass,salt).toString('hex'),avatar:img(a.avatar),banner:'',bio:'',bg:'',friends:[],requests:[]}
-    db.users.push(n);if(mail(n))return{verify:true};ws.uid=n.id;return
+    db.users.push(n);if(mail(n))return{verify:true};ws.uid=n.id;return session(n)
   }
   if(a.a==='login'){
     const u=db.users.find((u:any)=>u.email===str(a.email).toLowerCase())
-    need(u&&timingSafeEqual(hash(str(a.pass),u.salt),Buffer.from(u.pass,'hex')),'Email o contraseña incorrectos');if(u.code){if(!a.code)return{verify:true};need(a.code===u.code,'Código incorrecto');delete u.code}ws.uid=u.id;return
+    need(u&&timingSafeEqual(hash(str(a.pass),u.salt),Buffer.from(u.pass,'hex')),'Email o contraseña incorrectos');if(u.code){if(!a.code)return{verify:true};need(a.code===u.code,'Código incorrecto');delete u.code}ws.uid=u.id;return session(u)
   }
+  if(a.a==='resume'){const h=sha(str(a.token)),u=db.users.find((u:any)=>u.sessions?.includes(h));if(u)ws.uid=u.id;return{ok:!!u}}
   const me=need(ws.uid,'Inicia sesión'),my=user(me)
+  if(a.a==='logout'){const h=sha(str(a.token));my.sessions=(my.sessions??[]).filter((x:string)=>x!==h);ws.uid=undefined;ws.vc=undefined;return}
   const srv=()=>need(db.servers.find((s:any)=>s.id===a.server))
   const owned=()=>{const s=srv();need(s.owner===me);return s}
   switch(a.a){
@@ -87,6 +95,6 @@ function run(ws:Sock,a:any):any{
 wss.on('connection',(ws:Sock)=>ws.on('message',raw=>{
   let a:any
   try{a=JSON.parse(String(raw));const res=run(ws,a);ws.send(JSON.stringify({id:a.id,res}))
-    if(!['state','search','voice','signal','login'].includes(a.a)){writeFileSync(FILE,JSON.stringify(db));for(const c of wss.clients as Set<Sock>)if(c.uid)c.send('{"sync":1}')}
+    if(!['state','search','voice','signal','resume'].includes(a.a)){writeFileSync(FILE,JSON.stringify(db));for(const c of wss.clients as Set<Sock>)if(c.uid)c.send('{"sync":1}')}
   }catch(e:any){ws.send(JSON.stringify({id:a?.id,err:e.message}))}
 }))
