@@ -18,9 +18,9 @@ export default function Chat({st,s,ch,back,go}:any){
       const v=await ask(['Texto del botón',type==='link'?'https://…':(list??[]).map((x:any)=>[x.id,x.name])]);if(v)send({button:{label:v[0],type,target:v[1]}})}]]
   return <div className="chat" style={{backgroundImage:st.me.bg&&`url(${st.me.bg})`}}>
     <header><button onClick={back}>←</button>{s?.channels.find((c:any)=>c.id===ch)?.name??'Mensaje directo'}</header>
-    <ul>{st.messages.map((m:any)=><li key={m.id} className={m.text?.match(new RegExp(`@(everyone|here|${st.me.name})`))?'ping':''}>
+    <ul>{st.messages.map((m:any,i:number)=><li key={m.id} className={(st.messages[i-1]?.author===m.author&&!m.bot&&m.at-st.messages[i-1].at<300000?'cont ':'')+(m.text?.match(new RegExp(`@(everyone|here|${st.me.name})`))?'ping':'')}>
       {st.users.find((u:any)=>u.id===m.author)?.avatar?<img className="av" src={st.users.find((u:any)=>u.id===m.author).avatar}/>:<span className="av">🥥</span>}
-      <b style={{color:color(m.author)}}>{m.bot??name(m.author)}</b><time>{new Date(m.at).toLocaleString('es',{dateStyle:'short',timeStyle:'short'})}</time><div>{rich(m.text)}</div>{m.edited&&<small> (editado)</small>}
+      <b style={{color:color(m.author)}}>{m.bot??name(m.author)}</b>{m.bot&&<span className="tag">BOT</span>}{s?.boosts.includes(m.author)&&<span title="Impulsa el servidor"> 🚀</span>}<time>{new Date(m.at).toLocaleString('es',{dateStyle:'short',timeStyle:'short'})}</time><div>{rich(m.text)}</div>{m.edited&&<small> (editado)</small>}
       {m.author===st.me.id&&<button className="act" onClick={async()=>{const v=await ask(['Nuevo texto']);if(v)api('editMsg',{msg:m.id,text:v[0]})}}>✏️</button>}
       {(m.author===st.me.id||s?.owner===st.me.id)&&<button className="act" onClick={()=>api('delMsg',{msg:m.id})}>🗑</button>}
       {m.file&&<details open={!m.file.spoiler}><summary>{m.file.spoiler?'Spoiler':m.file.name}</summary>{m.file.data.startsWith('data:image/')?<img className="big" src={m.file.data}/>:<a href={m.file.data} download={m.file.name}>Descargar</a>}</details>}
