@@ -1,0 +1,80 @@
+name: CocoaFlux Web
+on: {push: {branches: [main]}, workflow_dispatch: {}}
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: true}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.1.0
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: 1. Instalar sin Electron
+        run: |
+          npm pkg delete devDependencies.electron devDependencies.electron-builder
+          npm install
+          npm install scrypt-js@3.0.1 js-sha256@0.11.0
+      - name: 2. Meter el servidor Node dentro del navegador y crear la página de descarga
+        shell: node {0}
+        env: {REPO: "${{ github.repository }}"}
+        run: |
+          const fs = require('fs')
+          const w = (f, lines) => fs.writeFileSync(f, lines.join('\n'))
+          fs.mkdirSync('src/local', { recursive: true }); fs.mkdirSync('site/download', { recursive: true })
+          w('src/local/ws.ts', ['export class WebSocket {}',
+            'export class WebSocketServer { static last: any; clients = new Set<any>(); fn: any',
+            '  constructor(_o?: any) { WebSocketServer.last = this }',
+            '  on(_e: string, fn: any) { this.fn = fn } }'])
+          w('src/local/crypto.ts', ["import scrypt from 'scrypt-js'", "import { sha256 } from 'js-sha256'",
+            'const hex = (b: Uint8Array) => Array.from(b, x => x.toString(16).padStart(2, "0")).join("")',
+            'const hexed = (b: Uint8Array) => Object.assign(b, { toString: () => hex(b) })',
+            'const bytes = (s: string) => new TextEncoder().encode(s)',
+            'export const randomUUID = () => crypto.randomUUID()',
+            'export const randomBytes = (n: number) => hexed(crypto.getRandomValues(new Uint8Array(n)))',
+            'export const scryptSync = (p: string, s: string, n: number) => hexed(new Uint8Array(scrypt.syncScrypt(bytes(p), bytes(s), 16384, 8, 1, n)))',
+            'export const createHash = (_a: string) => ({ update: (t: string) => ({ digest: (_e: string) => sha256(t) }) })',
+            'export const timingSafeEqual = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i])',
+            'export const randomInt = (a: number, b: number) => a + Math.floor(Math.random() * (b - a))'])
+          w('src/local/fs.ts', ["export const existsSync = (f: string) => localStorage.getItem(f) !== null",
+            "export const readFileSync = (f: string, _e?: string) => localStorage.getItem(f)!",
+            "export const writeFileSync = (f: string, d: string) => localStorage.setItem(f, d)"])
+          w('src/local/mail.ts', ['export default { createTransport: (_u: string): any => null }'])
+          w('src/local/globals.ts', ['const g = globalThis as any', 'g.process = { env: {} }',
+            'g.Buffer = { from: (h: string) => new Uint8Array((h.match(/../g) ?? []).map(x => parseInt(x, 16))) }'])
+          w('src/local/socket.ts', ["import './globals'", "import '../../server/index'", "import { WebSocketServer } from './ws'",
+            'let handle: (d: string) => void',
+            'const client: any = { onmessage: null, addEventListener: (_e: string, f: any) => setTimeout(f),',
+            '  send: (d: string) => setTimeout(() => handle(d)) }',
+            'const side: any = { send: (d: string) => setTimeout(() => client.onmessage?.({ data: d })), on: (_e: string, f: any) => { handle = f } }',
+            'const server = WebSocketServer.last; server.clients.add(side); server.fn(side)',
+            'export default client'])
+          const api = fs.readFileSync('src/api.ts', 'utf8')
+          const out = api.replace(/^const ws=new WebSocket\(.*\n/m, '')
+          if (out === api) throw Error('No encontré la conexión en src/api.ts')
+          fs.writeFileSync('src/api.ts', "import ws from './local/socket'\n" + out)
+          fs.writeFileSync('index.html', fs.readFileSync('index.html', 'utf8').replace('<title>', '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'))
+          fs.appendFileSync('src/styles.css', '\n@media (max-width:700px){.layout{flex-direction:column;height:auto;min-height:100dvh}aside{width:auto}.chat{height:100dvh}.member button,.chat li .act{display:inline-block;opacity:1}}\n')
+          w('vite.config.ts', ["import {defineConfig} from 'vite'", "import react from '@vitejs/plugin-react'", "import {fileURLToPath} from 'node:url'",
+            "const at = (f: string) => fileURLToPath(new URL('./src/local/' + f, import.meta.url))",
+            "export default defineConfig({ base: './', plugins: [react()], resolve: { alias: {",
+            "  ws: at('ws.ts'), 'node:crypto': at('crypto.ts'), 'node:fs': at('fs.ts'), nodemailer: at('mail.ts') } } })"])
+          const rel = `https://github.com/${process.env.REPO}/releases/latest`
+          const page = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Descargar CocoaFlux</title>
+          <style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;font-family:system-ui,sans-serif;color:#fbf3e6;background:linear-gradient(120deg,#160c08,#6b3a1c,#160c08) 0/300% 100%;animation:s 8s linear infinite alternate}
+          main{padding:32px}i{display:block;font-size:96px;font-style:normal;animation:b 2.4s ease-in-out infinite}h1{font-size:48px;margin:8px}
+          a{display:block;margin:12px auto;max-width:300px;padding:14px;border-radius:10px;background:#2f6bff;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 5px 0 #173a99}a+a{background:#4a2b1b;box-shadow:0 5px 0 #160c08}
+          @keyframes s{to{background-position:100% 0}}@keyframes b{50%{transform:translateY(-12px) rotate(6deg)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+          <main><i>🥥</i><h1>CocoaFlux</h1><p>Chat por servidores, creado por TadeoModder.</p><a href="${rel}">Descargar para Windows</a><a href="../web/">Usar en el navegador</a></main></html>`
+          fs.writeFileSync('site/download/index.html', page); fs.writeFileSync('site/download/download.html', page)
+          fs.writeFileSync('site/index.html', '<!doctype html><meta http-equiv="refresh" content="0;url=download/">')
+      - name: 3. Compilar la app web en /web
+        run: npx vite build --outDir site/web
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: "${{ steps.pages.outputs.page_url }}"}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
