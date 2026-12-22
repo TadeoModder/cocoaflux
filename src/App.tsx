@@ -41,6 +41,8 @@ export default function App(){
         {s.owner===me.id&&s.roles.map((r:any)=><button key={r.id} title={r.id} style={{color:r.color}} onClick={()=>api('giveRole',{server:s.id,user:m.id,role:r.id})}>＋{r.name}</button>)}</div>})}</>}</section>
     <aside>{me.banner&&<img className="banner" src={me.banner}/>}{me.avatar?<img className="me" src={me.avatar}/>:<span className="me">🥥</span>}<b>{me.name}</b><p>{me.bio}</p>
       {[['avatar','Foto'],['banner','Portada'],['bg','Fondo'],['bio','Descripción']].map(([k,l])=><button key={k} onClick={()=>profile(k)}>{l}</button>)}
+      <button onClick={()=>{const v=document.documentElement.dataset.anim==='si'?'no':'si';localStorage.setItem('anim',v);document.documentElement.dataset.anim=v}}>✨ Animaciones sí/no</button>
+      <button onClick={()=>api('logout',{token:localStorage.getItem('token')}).then(()=>{localStorage.removeItem('token');location.reload()})}>Cerrar sesión</button>
       <h4>Amigos</h4>{me.friends.map((id:string)=><button key={id} onClick={()=>setCh('dm:'+[me.id,id].sort().join(':'))}>💬 {users.find((u:any)=>u.id===id).name}</button>)}
       {me.requests.map((id:string)=>{const n=users.find((u:any)=>u.id===id).name;return <button key={id} onClick={()=>api('friend',{name:n})}>Aceptar a {n}</button>})}
       <button onClick={()=>form('friend',['name'],['Usuario'])}>＋ Amigo</button></aside></div>
