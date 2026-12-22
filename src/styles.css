@@ -134,3 +134,16 @@ aside button:hover,section div>button:hover{padding-left:15px;background:linear-
 .cb::after{content:'';position:absolute;inset:0;translate:-100%;background:linear-gradient(100deg,transparent,#ffffff55,transparent)}
 .cb:hover::after{translate:100%;transition:translate .5s}
 .perks article{transition:transform .2s}.perks article:hover{transform:translateY(-4px)}
+
+/* 0.9.4 */
+.chat li.cont{min-height:0;margin-top:0}
+.chat li.cont>.av,.chat li.cont>b,.chat li.cont>time,.chat li.cont>.tag,.chat li.cont>b~span{display:none}
+.tag{margin-left:6px;padding:1px 6px;border-radius:5px;background:var(--lagoon);color:#fff;font-size:10px;font-weight:800}
+section h4+button,section h4~button{display:block;width:100%}
+.member{flex-wrap:wrap}.member::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--palm);box-shadow:0 0 8px var(--palm)}
+aside:last-child{border-left:1px solid #ffb23e33}aside:first-child{border-right:1px solid #ffb23e33}
+.boost{border:1px solid #ff8ad866;background:linear-gradient(120deg,#4b1f6f,#8a2f6b,#2f3d9b,#4b1f6f) 0/300% 100%;animation:shine 7s linear infinite alternate}
+.boost progress{appearance:none;border:0;border-radius:99px;overflow:hidden}
+.boost progress::-webkit-progress-bar{background:#0006}
+.boost progress::-webkit-progress-value{background:linear-gradient(90deg,#ff8ad8,#ffd25a);transition:width .6s}
+.chat footer:focus-within{box-shadow:0 -6px 24px #ffb23e22}
