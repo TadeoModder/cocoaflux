@@ -1,4 +1,3 @@
-
 import {randomUUID as uid,randomInt} from 'node:crypto'
 import nodemailer from 'nodemailer'
 const need=(x:any,m='No permitido')=>{if(!x)throw Error(m);return x}
@@ -31,7 +30,7 @@ export function extra(db:any,a:any,me:string,access:Function){
     case 'removeRole':{const m=need(s.members.find((m:any)=>m.id===a.user));m.roles=m.roles.filter((r:string)=>r!==a.role);return}
     case 'unban':s.bans=s.bans.filter((i:string)=>i!==a.user);return
     case 'addBot':{
-      need(['guard','greeter','command'].includes(a.kind))
+      need(['guard','greeter','command','mod'].includes(a.kind))
       if(a.kind==='greeter'){s.welcome=need(text(a.reply));return}
       need((s.bots??=[]).length<20);s.bots.push({id:uid(),kind:a.kind,name:text(a.name||'Coco Guard',30),trigger:need(text(a.trigger)),reply:text(a.reply??'',500)});return}
     case 'delBot':s.bots=(s.bots??[]).filter((b:any)=>b.id!==a.bot);return
