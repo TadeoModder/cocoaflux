@@ -147,3 +147,10 @@ aside:last-child{border-left:1px solid #ffb23e33}aside:first-child{border-right:
 .boost progress::-webkit-progress-bar{background:#0006}
 .boost progress::-webkit-progress-value{background:linear-gradient(90deg,#ff8ad8,#ffd25a);transition:width .6s}
 .chat footer:focus-within{box-shadow:0 -6px 24px #ffb23e22}
+
+/* 0.9.5 fixed: modo anfitrión */
+.friend{position:fixed;top:8px;right:28px;z-index:40;display:flex;flex-direction:column;align-items:flex-end}
+.friend .box{margin:4px 0;padding:14px;width:300px}
+.toast{position:fixed;right:16px;bottom:80px;z-index:60;max-width:320px;padding:14px;border-radius:16px;background:#2a1710;border:1px solid var(--mango);box-shadow:0 12px 40px #000c;animation:pop .25s}
+.friend .box{max-height:80vh;overflow:auto}.p2p{max-height:200px;overflow:auto}
+.p2p p{width:fit-content;max-width:85%;margin:4px 0;padding:6px 10px;border-radius:10px;background:#fbf3e614;overflow-wrap:anywhere}.p2p p.mine{margin-left:auto;background:var(--lagoon)}
